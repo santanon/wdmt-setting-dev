@@ -1,0 +1,24 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const documentController_1 = __importDefault(require("../controller/documentController"));
+const permission_1 = require("../middleware/permission");
+const multer = require("multer");
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
+const router = express_1.default.Router();
+router.get("/document", (0, permission_1.verifyPermission)('menu404'), documentController_1.default.getDocumentTable);
+router.get("/document/:id", (0, permission_1.verifyPermission)('page418'), documentController_1.default.getDocumentData);
+router.post("/document", (0, permission_1.verifyPermission)('page417'), upload.array("files"), documentController_1.default.createDocumentData);
+router.put("/document/:id", (0, permission_1.verifyPermission)('page419'), documentController_1.default.updateDocumentData);
+router.delete("/document/:id", (0, permission_1.verifyPermission)('page420'), documentController_1.default.deleteDocumentData);
+router.get("/document/download/:id", (0, permission_1.verifyPermission)('page418'), documentController_1.default.downloadDocument);
+router.post("/document/fleet/create", upload.array("files"), documentController_1.default.importFleetCreate);
+router.post("/document/fleet/update", upload.array("files"), documentController_1.default.importFleetUpdate);
+router.get("/document/fleet/update", documentController_1.default.getFleetFromProfileFleet);
+router.get("/document/documentTemplate/:id", documentController_1.default.getDocumentTemplate);
+router.post("/document/documentTemplate", upload.array("files"), documentController_1.default.uploadDocumentTemplate);
+exports.default = router;

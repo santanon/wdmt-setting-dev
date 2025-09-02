@@ -1,0 +1,20 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const vehicleController_1 = __importDefault(require("../controller/vehicleController"));
+const permission_1 = require("../middleware/permission");
+const multer = require('multer');
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
+const router = express_1.default.Router();
+router.get('/vehicle', (0, permission_1.verifyPermission)('menu408'), vehicleController_1.default.getVehicleTable);
+router.get('/vehicle/select', vehicleController_1.default.getVehicleLicensePlate);
+router.get('/vehicle/:id', (0, permission_1.verifyPermission)('page438'), vehicleController_1.default.getVehicleData);
+router.delete('/vehicle/:id', (0, permission_1.verifyPermission)('page440'), vehicleController_1.default.deleteVehicle);
+router.post('/vehicle', (0, permission_1.verifyPermission)('page437'), upload.array('files'), vehicleController_1.default.createVehicleData);
+router.put('/vehicle/:id', (0, permission_1.verifyPermission)('page439'), upload.array('files'), vehicleController_1.default.updateVehicleData);
+router.post('/vehicle/update/driver', vehicleController_1.default.updateVehicleDriver);
+exports.default = router;

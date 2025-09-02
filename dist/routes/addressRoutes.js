@@ -1,0 +1,22 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const addressController_1 = __importDefault(require("../controller/addressController"));
+const permission_1 = require("../middleware/permission");
+const multer = require('multer');
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
+const router = express_1.default.Router();
+router.get('/address', (0, permission_1.verifyPermission)('menu406'), addressController_1.default.getAddressTable);
+router.get('/address/select', addressController_1.default.getAddressLocation);
+router.get('/address/province/select', addressController_1.default.getAddressProvince);
+router.get('/address/district/select', addressController_1.default.getAddressDistrict);
+router.get('/address/subdistrict/select', addressController_1.default.getAddressSubDistrict);
+router.get('/address/:id', (0, permission_1.verifyPermission)('page428'), addressController_1.default.getAddressData);
+router.post('/address', (0, permission_1.verifyPermission)('page427'), upload.array('files'), addressController_1.default.createAddressData);
+router.put('/address/:id', (0, permission_1.verifyPermission)('page429'), upload.array('files'), addressController_1.default.updateAddressData);
+router.delete('/address/:id', (0, permission_1.verifyPermission)('page430'), addressController_1.default.deleteAddress);
+exports.default = router;

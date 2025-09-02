@@ -1,0 +1,21 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const fleetController_1 = __importDefault(require("../controller/fleetController"));
+const permission_1 = require("../middleware/permission");
+const router = express_1.default.Router();
+router.get('/fleet', (0, permission_1.verifyPermission)('menu407'), fleetController_1.default.getFleetTable);
+router.get('/fleet/tree', fleetController_1.default.getFleetTree);
+router.get('/fleet/select', fleetController_1.default.getFleetName);
+router.get('/fleet/:id', (0, permission_1.verifyPermission)('page433'), fleetController_1.default.getFleetData);
+router.delete('/fleet/:id', (0, permission_1.verifyPermission)('page435'), fleetController_1.default.deleteFleet);
+router.post('/fleet', (0, permission_1.verifyPermission)('page432'), fleetController_1.default.createFleetData);
+router.put('/fleet/:id', (0, permission_1.verifyPermission)('page434'), fleetController_1.default.updateFleetData);
+router.get('/fleet/manage/search', fleetController_1.default.fleetManageSearch);
+router.post('/fleet/manage/move', fleetController_1.default.fleetManageMove);
+router.post('/fleet/manage/copy', fleetController_1.default.fleetManageCopy);
+router.post('/fleet/manage/remove', fleetController_1.default.fleetManageRemove);
+exports.default = router;

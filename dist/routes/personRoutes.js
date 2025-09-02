@@ -1,0 +1,26 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const personController_1 = __importDefault(require("../controller/personController"));
+const permission_1 = require("../middleware/permission");
+const multer = require('multer');
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
+const router = express_1.default.Router();
+router.get('/person', (0, permission_1.verifyPermission)('menu402'), personController_1.default.getPersonTable);
+router.get('/person/fleet/vehicle/:vehicle_id', personController_1.default.getDriverFleet);
+router.get('/person/fleet/:fleet_id', personController_1.default.getDriverByFleetId);
+router.get('/person/select', personController_1.default.getPersonName);
+router.get('/person/check', personController_1.default.getPersonCheck);
+router.get('/person/:id', (0, permission_1.verifyPermission)('page408'), personController_1.default.getPersonData);
+router.delete('/person/:id', (0, permission_1.verifyPermission)('page410'), personController_1.default.daletePerson);
+router.post('/person', (0, permission_1.verifyPermission)('page407'), upload.array('files'), personController_1.default.createPersonData);
+router.put('/person/:id', (0, permission_1.verifyPermission)('page409'), upload.array('files'), personController_1.default.updatePersonDate);
+router.get('/person/manage/search', personController_1.default.personManageSearch);
+router.post('/person/manage/move', personController_1.default.personManageMove);
+router.post('/person/manage/copy', personController_1.default.personManageCopy);
+router.post('/person/manage/remove', personController_1.default.personManageRemove);
+exports.default = router;

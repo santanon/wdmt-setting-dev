@@ -1,0 +1,16 @@
+export interface VehicleConsolidate {
+    action_by?: string | number,
+    vehiclePlate: string,
+    chassisNo: string,
+    boxId: string,
+    imei: string,
+    telNo: string,
+    speedLimit: number,
+    fuelTankSize: number,
+    mic: string,
+    noTemp: number,
+    minTemp: string,
+    maxTemp: string,
+    driverId: string,
+    driverName: string,
+}

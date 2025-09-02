@@ -1,0 +1,82 @@
+const sql = require('mssql')
+import { Card } from "../interfaces/card"
+
+export async function getCardTable(transaction: any, index: number, filter: string, user_id: string | number) {
+    return await transaction.request()
+        .input('value', sql.NVARCHAR, "%" + filter.trim() + "%")
+        .input('firstIndex', sql.INT, index)
+        .input('lastIndex', sql.INT, index + 9)
+        .input('user_id', sql.INT, user_id)
+        .query(`
+            DECLARE @cardTable IdType
+            INSERT @cardTable
+            EXEC sp_filterCard @value = @value, @person_id = NULL, @user_id = @user_id
+    
+            SELECT COUNT(*) AS count_data FROM @cardTable
+            EXEC sp_formatCardTable @cardTable = @cardTable, @firstIndex = @firstIndex, @lastIndex = @lastIndex
+        `)
+}
+
+export async function getCardData(transaction: any, card_id: string, user_id: string | number) {
+    return await transaction.request()
+        .input('card_id', sql.INT, card_id)
+        .input('user_id', sql.INT, user_id)
+        .query(`
+            DECLARE @accessible INT
+            EXEC sp_access_card @user_id, @card_id, @accessible = @accessible OUTPUT
+
+            IF @accessible = 1
+            BEGIN
+                SELECT 
+                    C.card_id, 
+                    C.value, 
+                    C.card_code_id, 
+                    COALESCE(M.value, '') AS card_type,
+                    RTRIM(COALESCE(P.firstname + ' ', '') + COALESCE(P.lastname + ' ', '') + COALESCE('(' + P.nickname + ')', '-')) AS owner_name,
+                    'บุคคล' AS owner_type,
+                    C.person_id
+                FROM Card C
+                LEFT JOIN Person P
+                ON C.person_id = p.person_id
+                LEFT JOIN MasterCode M
+                ON C.card_code_id = M.code_id
+                WHERE C.card_id = @card_id AND C.active = 1
+            END
+        `)
+}
+
+export async function createCardNew(transaction: any, card: Card, person_id: string | number | null, action_by: string | number, datetime: object) {
+    return await transaction.request()
+        .input('card_code_id', sql.INT, card.card_code_id)
+        .input('value', sql.NVARCHAR, card.value ? card.value.trim() : null)
+        .input('person_id', sql.INT, person_id)
+        .input('action_by', sql.INT, action_by)
+        .input('action_date', sql.DATETIME, datetime)
+        .query(`
+        EXEC sp_insert_card @card_code_id = @card_code_id, @value = @value, @person_id = @person_id,
+            @action_by = @action_by, @action_date = @action_date
+    `)
+}
+
+export async function updateCard(transaction: any, card_id: string | number, card: Card, action_by: string | number, datetime: object) {
+    return await transaction.request()
+        .input('card_id', sql.INT, card_id)
+        .input('card_code_id', sql.INT, card.card_code_id)
+        .input('value', sql.NVARCHAR, card.value ? card.value.trim() : null)
+        .input('action_by', sql.INT, action_by)
+        .input('action_date', sql.DATETIME, datetime)
+        .query(`
+            EXEC sp_update_card @card_id = @card_id, @card_code_id = @card_code_id, 
+                @value = @value, @action_by = @action_by, @action_date = @action_date
+        `)
+}
+
+export async function deleteCard(transaction: any, card_id: string | number, action_by: string | number, datetime: object) {
+    return await transaction.request()
+        .input('card_id', sql.INT, card_id)
+        .input('action_by', sql.INT, action_by)
+        .input('action_date', sql.DATETIME, datetime)
+        .query(`
+            EXEC sp_delete_card @card_id = @card_id, @action_by = @action_by, @action_date = @action_date    
+        `)
+}

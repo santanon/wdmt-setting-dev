@@ -1,0 +1,22 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = __importDefault(require("express"));
+const customerController_1 = __importDefault(require("../controller/customerController"));
+const permission_1 = require("../middleware/permission");
+const multer = require('multer');
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
+const router = express_1.default.Router();
+router.get('/customer', (0, permission_1.verifyPermission)('menu401'), customerController_1.default.getCustomerTable);
+router.get('/customer/select', customerController_1.default.getCustomerName);
+router.get('/customer/check', customerController_1.default.getCustomerCheck);
+router.get('/customer/owner/fleet/:fleet_id', customerController_1.default.getCustomerOwnerFleet);
+router.get('/customer/owner/user/:user_id', customerController_1.default.getCustomerOwnerUser);
+router.get('/customer/:id', (0, permission_1.verifyPermission)('page403'), customerController_1.default.getCustomerData);
+router.delete('/customer/:id', (0, permission_1.verifyPermission)('page405'), customerController_1.default.deleteCustomer);
+router.post('/customer', (0, permission_1.verifyPermission)('page402'), upload.array('files'), customerController_1.default.createCustomerData);
+router.put('/customer/:id', (0, permission_1.verifyPermission)('page404'), upload.array('files'), customerController_1.default.updateCustomerData);
+exports.default = router;
